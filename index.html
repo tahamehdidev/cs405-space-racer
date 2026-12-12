@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Space Racer</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff;
+                 font-family: system-ui, "Segoe UI", sans-serif; user-select: none; }
+    canvas { display: block; outline: none; }
+
+    /* HUD (spec G7): lives, score, distance - always visible */
+    #hud { position: fixed; top: 12px; left: 0; right: 0; display: flex; justify-content: space-between;
+           padding: 0 20px; pointer-events: none; font-size: 20px; font-weight: 600;
+           text-shadow: 0 0 6px #000, 0 0 2px #000; }
+    #hud div { background: rgba(0,10,30,.45); border: 1px solid rgba(120,180,255,.35);
+               padding: 6px 14px; border-radius: 6px; }
+    #hud .label { opacity: .7; font-size: 12px; font-weight: 400; display: block; letter-spacing: .08em; }
+
+    /* Full-screen overlays for start / paused / god / game over / win */
+    .overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
+               justify-content: center; text-align: center; background: rgba(0,5,20,.62); }
+    .overlay.show { display: flex; }
+    .overlay h1 { margin: 0 0 8px; font-size: 56px; letter-spacing: .08em; }
+    .overlay h2 { margin: 0 0 16px; font-size: 40px; }
+    .overlay p { margin: 6px 0; font-size: 18px; opacity: .9; }
+    .overlay .hint { margin-top: 22px; font-size: 20px; color: #9fd0ff; }
+    .overlay table { border-collapse: collapse; margin-top: 14px; font-size: 16px; text-align: left; }
+    .overlay td { padding: 3px 14px; }
+    .overlay td:first-child { color: #ffd070; font-family: Consolas, monospace; white-space: nowrap; }
+    #hit-flash { position: fixed; inset: 0; pointer-events: none; opacity: 0;
+                 background: radial-gradient(ellipse at center, rgba(255,0,0,.05) 30%, rgba(255,0,0,.55) 100%); }
+    #hit-flash.go { animation: hit .5s ease-out; }
+    @keyframes hit { from { opacity: 1; } to { opacity: 0; } }
+    #god-banner, #status { position: fixed; left: 10px; bottom: 8px; background: rgba(0,0,0,.55);
+               padding: 4px 9px; border-radius: 4px; font: 12px Consolas, monospace; }
+    #god-banner { left: 50%; transform: translateX(-50%); bottom: 20px; font-size: 14px; display: none; }
+    #god-banner.show { display: block; }
+    #err { position: fixed; inset: 20px; color: #fdd; background: rgba(60,0,0,.9); padding: 16px;
+           font: 13px Consolas, monospace; white-space: pre-wrap; display: none; border-radius: 8px; z-index: 9; }
+  </style>
+</head>
+<body>
+  <div id="err"></div>
+
+  <div id="hud">
+    <div><span class="label">LIVES</span><span id="hud-lives">3</span></div>
+    <div><span class="label">SCORE</span><span id="hud-score">0</span></div>
+    <div><span class="label">DISTANCE TO PLANET</span><span id="hud-dist">0</span></div>
+  </div>
+
+  <div id="ov-start" class="overlay">
+    <h1>SPACE RACER</h1>
+    <p>Fly to the target planet. Shoot asteroids. Keep at least one of your three lives.</p>
+    <table>
+      <tr><td>Arrow keys or W A S D</td><td>steer up / left / down / right</td></tr>
+      <tr><td>E / Q</td><td>speed up / slow down</td></tr>
+      <tr><td>Space</td><td>fire laser</td></tr>
+      <tr><td>C</td><td>switch camera view (chase / cockpit)</td></tr>
+      <tr><td>B</td><td>bloom glow on / off</td></tr>
+      <tr><td>Enter</td><td>skip the intro fly-in</td></tr>
+      <tr><td>P</td><td>pause</td></tr>
+      <tr><td>G</td><td>God mode: free camera (mouse drag, W A S D, Q / E, Shift)</td></tr>
+      <tr><td>R</td><td>restart</td></tr>
+    </table>
+    <p class="hint">Press ENTER or SPACE to start</p>
+  </div>
+
+  <div id="ov-paused" class="overlay"><h2>PAUSED</h2><p class="hint">P to resume &middot; R to restart</p></div>
+
+  <div id="ov-gameover" class="overlay">
+    <h2>GAME OVER</h2><p>Final score: <b id="go-score">0</b></p>
+    <p class="hint">Press R to restart</p>
+  </div>
+
+  <div id="ov-win" class="overlay">
+    <h2>YOU REACHED THE PLANET!</h2><p>Score: <b id="win-score">0</b> asteroids destroyed</p>
+    <p class="hint">Press R to restart</p>
+  </div>
+
+  <div id="hit-flash"></div>
+  <div id="god-banner"><span id="god-text">GOD MODE &mdash; game frozen &middot; drag mouse to look &middot; W A S D move &middot; Q / E down / up &middot; Shift faster &middot; G to return</span></div>
+  <div id="status">starting...</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
